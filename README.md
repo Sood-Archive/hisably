@@ -6,7 +6,7 @@
 
 </div>
 
-Hisably is a private, invite-only expense ledger for up to three people.
+Hisably is a private, invite-only expense ledger for the people the admin invites.
 Each user signs in with an ID and password created by the admin, sees only
 their own expenses, and receives only their own notifications.
 

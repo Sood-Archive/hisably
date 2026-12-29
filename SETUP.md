@@ -1,6 +1,6 @@
 # Hisably setup
 
-Private multi-user expense ledger for at most 3 users. No public signup:
+Private multi-user expense ledger with no account limit. No public signup:
 accounts are created only from `/admin` with Divyansh's admin access code.
 
 Admin account management runs as a same-origin Vercel serverless function
@@ -66,7 +66,7 @@ month-end total on the last day of the month (IST).
 ## 4. First use
 
 Open `https://<your-domain>/admin`, unlock with the admin code (enter once;
-the first-party cookie keeps you unlocked), and create up to 3 accounts.
+the first-party cookie keeps you unlocked), and create accounts.
 Give each person their ID and the password you set — passwords are hashed,
 can't be viewed later, and users can't change them; reset from `/admin`
 if needed.

@@ -10,8 +10,6 @@ export interface AdminUser {
   last_sign_in_at: string | null;
 }
 
-export const MAX_USERS = 3;
-
 const previewUsers: AdminUser[] = [
   { id: "u1", username: "user-one", display_name: "Preview User", is_disabled: false, created_at: "", last_sign_in_at: null },
 ];
@@ -32,6 +30,11 @@ async function adminRequest<T>(path: string, options: { method?: string; body?: 
   });
   let data: unknown = null;
   try { data = await res.json(); } catch { /* no JSON body */ }
+  // Fail closed: a non-JSON 200 (e.g. the SPA page served for an API route)
+  // must never be treated as a successful admin response.
+  if (res.ok && (data === null || typeof data !== "object")) {
+    throw new ApiError("Admin API unavailable.", res.status);
+  }
   if (!res.ok) {
     const message =
       data && typeof data === "object" && "error" in data
@@ -42,8 +45,10 @@ async function adminRequest<T>(path: string, options: { method?: string; body?: 
   return data as T;
 }
 
-export function checkAdminSession(): Promise<{ authenticated: true }> {
-  return adminRequest("/session");
+export async function checkAdminSession(): Promise<{ authenticated: true }> {
+  const data = await adminRequest<{ authenticated?: unknown }>("/session");
+  if (data.authenticated !== true) throw new ApiError("Unauthorized", 401);
+  return { authenticated: true };
 }
 export function adminLogin(code: string): Promise<{ success: true }> {
   return adminRequest("/login", { method: "POST", body: { code } });

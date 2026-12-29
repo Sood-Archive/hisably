@@ -16,7 +16,6 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 const pbkdf2Async = promisify(pbkdf2);
 
-const MAX_USERS = 3;
 const USERNAME_RE = /^[a-z0-9._-]{3,32}$/;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const HEX_RE = /^(?:[0-9a-f]{2})+$/i;
@@ -290,14 +289,6 @@ export default async function handler(
       }
       if (password.length < 8) {
         return json({ error: "Password must be at least 8 characters." }, 400);
-      }
-
-      const { count, error: countError } = await supabaseAdmin
-        .from("profiles")
-        .select("id", { count: "exact", head: true });
-      if (countError) return json({ error: "Internal error" }, 500);
-      if ((count ?? 0) >= MAX_USERS) {
-        return json({ error: `Hisably is limited to ${MAX_USERS} user accounts.` }, 409);
       }
 
       const { data, error } = await supabaseAdmin.auth.admin.createUser({
