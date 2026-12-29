@@ -27,3 +27,8 @@ dist-ssr
 .temp
 
 .vercel
+
+# Env files (real values never get committed)
+.env
+.env.*
+!.env.example

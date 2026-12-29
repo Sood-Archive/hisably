@@ -6,11 +6,11 @@ self.addEventListener("push", (event) => {
     // Malformed or missing payload — fall back to defaults below.
   }
 
-  const title = data.title || "Expense Ledger";
+  const title = data.title || "Hisably";
   const options = {
     body: data.body || "",
-    icon: "/vite.svg",
-    badge: "/vite.svg",
+    icon: "/icon-192.png",
+    badge: "/icon-192.png",
   };
 
   event.waitUntil(self.registration.showNotification(title, options));

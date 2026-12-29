@@ -2,7 +2,10 @@ import webpush from "web-push";
 import { withSupabase } from "@supabase/server";
 import { todayInIST, isLastDayOfMonthIST } from "../_shared/dates.ts";
 import { formatPaiseINR } from "../_shared/money.ts";
-import type { Database } from "../_shared/database.types.ts";
+
+// Daily + month-end push notifications, computed and sent per user:
+// each user only ever receives totals from their own expenses, on their
+// own subscribed devices.
 
 interface NotificationPayload {
   title: string;
@@ -11,6 +14,7 @@ interface NotificationPayload {
 
 interface PushSubscriptionRow {
   id: string;
+  user_id: string;
   endpoint: string;
   p256dh: string;
   auth_key: string;
@@ -42,7 +46,7 @@ async function sendPushToSubscriptions(
       } catch (err) {
         const statusCode = (err as { statusCode?: number }).statusCode;
         if (statusCode === 404 || statusCode === 410) {
-          staleIds.push(sub.id); // subscription no longer exists on the push service
+          staleIds.push(sub.id);
         } else {
           console.error(`Push failed for subscription ${sub.id}:`, err);
         }
@@ -54,7 +58,7 @@ async function sendPushToSubscriptions(
 }
 
 export default {
-  fetch: withSupabase<Database>({ auth: "none", cors: "disabled" }, async (req, ctx) => {
+  fetch: withSupabase({ auth: "none", cors: "disabled" }, async (req, ctx) => {
     if (req.method !== "POST") {
       return jsonResponse({ error: "Method not allowed" }, 405);
     }
@@ -71,15 +75,19 @@ export default {
     );
 
     const supabaseAdmin = ctx.supabaseAdmin;
+    const today = todayInIST();
+    const currentMonth = today.slice(0, 7);
+    const monthEnd = isLastDayOfMonthIST();
+
+    const { data: profiles, error: profilesError } = await supabaseAdmin
+      .from("profiles")
+      .select("id, is_disabled");
+    if (profilesError) return jsonResponse({ error: "Failed to load users" }, 500);
 
     const { data: subscriptions, error: subsError } = await supabaseAdmin
       .from("push_subscriptions")
-      .select("id, endpoint, p256dh, auth_key");
-
-    if (subsError) {
-      return jsonResponse({ error: "Failed to load subscriptions" }, 500);
-    }
-
+      .select("id, user_id, endpoint, p256dh, auth_key");
+    if (subsError) return jsonResponse({ error: "Failed to load subscriptions" }, 500);
     if (!subscriptions || subscriptions.length === 0) {
       return jsonResponse({ sent: false, reason: "No push subscriptions registered" }, 200);
     }
@@ -87,71 +95,48 @@ export default {
     const staleIds = new Set<string>();
     const results: Record<string, unknown> = {};
 
-    // --- Daily notification ---
-    const today = todayInIST();
-    const { data: todayExpenses, error: todayError } = await supabaseAdmin
-      .from("expenses")
-      .select("amount_paise")
-      .eq("expense_date", today);
+    for (const profile of profiles ?? []) {
+      if (profile.is_disabled) continue;
+      const userSubs = subscriptions.filter((s) => s.user_id === profile.id);
+      if (userSubs.length === 0) continue;
 
-    if (todayError) {
-      return jsonResponse({ error: "Failed to compute daily total" }, 500);
-    }
+      const { data: todayExpenses, error: todayError } = await supabaseAdmin
+        .from("expenses")
+        .select("amount_paise")
+        .eq("user_id", profile.id)
+        .eq("expense_date", today);
+      if (todayError) continue;
 
-    const dailyTotalPaise = (todayExpenses ?? []).reduce((sum, e) => sum + e.amount_paise, 0);
-    const dailyStale = await sendPushToSubscriptions(subscriptions, {
-      title: "Expense Ledger",
-      body: `Today's spending: ${formatPaiseINR(dailyTotalPaise)}`,
-    });
-    dailyStale.forEach((id) => staleIds.add(id));
-    results.daily = { total_paise: dailyTotalPaise, sent_to: subscriptions.length - dailyStale.length };
+      const dailyTotalPaise = (todayExpenses ?? []).reduce((sum, e) => sum + e.amount_paise, 0);
+      const dailyStale = await sendPushToSubscriptions(userSubs, {
+        title: "Hisably",
+        body: `Today's spending: ${formatPaiseINR(dailyTotalPaise)}`,
+      });
+      dailyStale.forEach((id) => staleIds.add(id));
 
-    // --- Monthly notification (only on the last day of the month) ---
-    if (isLastDayOfMonthIST()) {
-      const currentMonth = today.slice(0, 7); // 'YYYY-MM'
-      const [year, month] = currentMonth.split("-").map(Number);
-
-      // Checked for consistency with History/Analytics' "summary takes priority"
-      // pattern. In normal operation this will never match for the *current*
-      // month — historical_monthly_summaries only covers past, pre-tracking
-      // months (Mar-Aug 2026) — but this keeps the logic aligned rather than
-      // silently assuming that will always be true.
-      const { data: summary } = await supabaseAdmin
-        .from("historical_monthly_summaries")
-        .select("total_paise")
-        .eq("year", year)
-        .eq("month", month)
-        .maybeSingle();
-
-      let monthlyTotalPaise: number;
-      if (summary) {
-        monthlyTotalPaise = summary.total_paise;
-      } else {
-        const { data: monthExpenses, error: monthError } = await supabaseAdmin
+      let monthlyTotalPaise: number | null = null;
+      if (monthEnd) {
+        const { data: monthExpenses } = await supabaseAdmin
           .from("expenses")
           .select("amount_paise")
+          .eq("user_id", profile.id)
           .gte("expense_date", `${currentMonth}-01`)
           .lte("expense_date", today);
-
-        if (monthError) {
-          return jsonResponse({ error: "Failed to compute monthly total" }, 500);
-        }
         monthlyTotalPaise = (monthExpenses ?? []).reduce((sum, e) => sum + e.amount_paise, 0);
+        const monthLabel = new Date(
+          Date.UTC(Number(currentMonth.slice(0, 4)), Number(currentMonth.slice(5, 7)) - 1, 1),
+        ).toLocaleDateString("en-IN", { month: "long", timeZone: "UTC" });
+        const monthlyStale = await sendPushToSubscriptions(userSubs, {
+          title: "Hisably",
+          body: `${monthLabel} spending: ${formatPaiseINR(monthlyTotalPaise)}`,
+        });
+        monthlyStale.forEach((id) => staleIds.add(id));
       }
 
-      const monthLabel = new Date(Date.UTC(year, month - 1, 1)).toLocaleDateString("en-IN", {
-        month: "long",
-        timeZone: "UTC",
-      });
-
-      const monthlyStale = await sendPushToSubscriptions(subscriptions, {
-        title: "Expense Ledger",
-        body: `${monthLabel} spending: ${formatPaiseINR(monthlyTotalPaise)}`,
-      });
-      monthlyStale.forEach((id) => staleIds.add(id));
-      results.monthly = {
-        total_paise: monthlyTotalPaise,
-        sent_to: subscriptions.length - monthlyStale.length,
+      results[profile.id] = {
+        daily_total_paise: dailyTotalPaise,
+        monthly_total_paise: monthlyTotalPaise,
+        devices: userSubs.length,
       };
     }
 
@@ -159,6 +144,6 @@ export default {
       await supabaseAdmin.from("push_subscriptions").delete().in("id", Array.from(staleIds));
     }
 
-    return jsonResponse({ success: true, ...results, removed_stale: staleIds.size }, 200);
+    return jsonResponse({ success: true, users: results, removed_stale: staleIds.size }, 200);
   }),
 };

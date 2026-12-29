@@ -14,8 +14,6 @@ export default function History() {
 
   useEffect(() => {
     let cancelled = false;
-    setIsLoading(true);
-    setLoadError(null);
     Promise.all([listExpenses(), getHistoricalSummaries()])
       .then(([expensesRes, summariesRes]) => {
         if (!cancelled) {
@@ -57,7 +55,7 @@ export default function History() {
           <button
             type="button"
             onClick={() => setMonth((m) => shiftMonth(m, -1))}
-            className="flex size-11 shrink-0 items-center justify-center rounded-full border border-white/15 text-[#f6f1e7]/80 transition-all hover:border-gold-soft/60 hover:text-gold-pale"
+            className="flex size-11 shrink-0 items-center justify-center rounded-full border border-white/15 text-[#eef7e6]/80 transition-all hover:border-gold-soft/60 hover:text-gold-pale"
             aria-label="Previous month"
           >
             <ChevronLeft className="size-5" />
@@ -66,16 +64,16 @@ export default function History() {
             <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-gold-soft">
               {formatMonthLabel(month)}
             </p>
-            <p className="mt-3 font-serif text-5xl tabular-nums leading-none text-[#f6f1e7] sm:text-6xl">
+            <p className="mt-3 font-serif text-5xl tabular-nums leading-none text-[#eef7e6] sm:text-6xl">
               {formatPaise(monthTotalPaise)}
             </p>
-            <p className="mt-3 text-xs tracking-wide text-[#f6f1e7]/50">Total spent this month</p>
+            <p className="mt-3 text-xs tracking-wide text-[#eef7e6]/50">Total spent this month</p>
           </div>
           <button
             type="button"
             onClick={() => setMonth((m) => shiftMonth(m, 1))}
             disabled={isCurrentMonth}
-            className="flex size-11 shrink-0 items-center justify-center rounded-full border border-white/15 text-[#f6f1e7]/80 transition-all hover:border-gold-soft/60 hover:text-gold-pale disabled:opacity-25 disabled:hover:border-white/15 disabled:hover:text-[#f6f1e7]/80"
+            className="flex size-11 shrink-0 items-center justify-center rounded-full border border-white/15 text-[#eef7e6]/80 transition-all hover:border-gold-soft/60 hover:text-gold-pale disabled:opacity-25 disabled:hover:border-white/15 disabled:hover:text-[#eef7e6]/80"
             aria-label="Next month"
           >
             <ChevronRight className="size-5" />

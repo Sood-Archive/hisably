@@ -60,7 +60,8 @@ export default function Dashboard() {
   }, []);
 
   useEffect(() => {
-    fetchExpenses();
+    // Initial load; fetchExpenses also refreshes after add/edit/delete.
+    void (async () => { await fetchExpenses(); })();
   }, [fetchExpenses]);
 
   const today = todayInIST();
@@ -162,18 +163,18 @@ export default function Dashboard() {
         </p>
         <div className="mt-7 grid gap-8 sm:grid-cols-2">
           <div>
-            <p className="text-sm text-[#f6f1e7]/60">Spent today</p>
-            <p className="mt-2 font-serif text-5xl tabular-nums leading-none text-[#f6f1e7] sm:text-6xl">
+            <p className="text-sm text-[#eef7e6]/60">Spent today</p>
+            <p className="mt-2 font-serif text-5xl tabular-nums leading-none text-[#eef7e6] sm:text-6xl">
               {formatPaise(todayTotalPaise)}
             </p>
-            <p className="mt-3 text-xs tracking-wide text-[#f6f1e7]/50">
+            <p className="mt-3 text-xs tracking-wide text-[#eef7e6]/50">
               {todayExpenses.length === 0
                 ? "No expenses yet today"
                 : `${todayExpenses.length} ${todayExpenses.length === 1 ? "expense" : "expenses"} today`}
             </p>
           </div>
           <div className="border-t border-white/10 pt-7 sm:border-l sm:border-t-0 sm:pl-10 sm:pt-0">
-            <p className="flex items-center gap-2 text-sm text-[#f6f1e7]/60">
+            <p className="flex items-center gap-2 text-sm text-[#eef7e6]/60">
               <CalendarDays className="size-4 text-gold-soft" /> This month
             </p>
             <p className="mt-2 font-serif text-5xl tabular-nums leading-none text-gold-pale sm:text-6xl">
@@ -227,7 +228,7 @@ export default function Dashboard() {
           <Button
             type="submit"
             disabled={!amount || isSubmitting}
-            className="h-14 rounded-2xl bg-ink px-7 text-[15px] font-medium text-[#f6f1e7] shadow-lux transition-all hover:bg-ink-soft hover:shadow-lux-lg disabled:opacity-40 sm:w-36"
+            className="h-14 rounded-2xl bg-ink px-7 text-[15px] font-medium text-[#eef7e6] shadow-lux transition-all hover:bg-ink-soft hover:shadow-lux-lg disabled:opacity-40 sm:w-36"
           >
             <Plus className="size-4 text-gold-soft" />
             {isSubmitting ? "Adding…" : "Add"}

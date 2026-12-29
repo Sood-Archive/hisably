@@ -5,30 +5,30 @@
 
 :root {
   --radius: 1rem;
-  --background: #f6f1e7;
-  --foreground: #1d1a14;
-  --card: #fffdf8;
-  --card-foreground: #1d1a14;
-  --popover: #fffdf8;
-  --popover-foreground: #1d1a14;
-  --primary: #1d1a14;
-  --primary-foreground: #f6f1e7;
-  --secondary: #efe7d8;
-  --secondary-foreground: #1d1a14;
-  --muted: #efe7d8;
-  --muted-foreground: #7a7263;
-  --accent: #a9824b;
-  --accent-foreground: #fffdf8;
+  --background: #eef6e7;
+  --foreground: #132a1a;
+  --card: #fdfff8;
+  --card-foreground: #132a1a;
+  --popover: #fdfff8;
+  --popover-foreground: #132a1a;
+  --primary: #14532d;
+  --primary-foreground: #eef7e6;
+  --secondary: #e2efd6;
+  --secondary-foreground: #132a1a;
+  --muted: #e2efd6;
+  --muted-foreground: #5f7263;
+  --accent: #2e7d4f;
+  --accent-foreground: #fdfff8;
   --destructive: #9c4632;
   --destructive-foreground: #fffdf8;
-  --border: #e3d9c6;
-  --input: #ddd2bd;
-  --ring: #a9824b;
-  --gold: #a9824b;
-  --gold-soft: #c9a86a;
-  --gold-pale: #e9dcc0;
-  --ink: #171410;
-  --ink-soft: #26211a;
+  --border: #cfe0c2;
+  --input: #c3d8b2;
+  --ring: #2e7d4f;
+  --gold: #2e7d4f;
+  --gold-soft: #8fce6e;
+  --gold-pale: #cfe8b8;
+  --ink: #0d3319;
+  --ink-soft: #175c2e;
 }
 
 @theme inline {
@@ -63,8 +63,8 @@
   --color-ink-soft: var(--ink-soft);
   --font-sans: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
   --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
-  --shadow-lux: 0 1px 2px rgb(29 26 20 / 0.04), 0 12px 32px -12px rgb(29 26 20 / 0.14);
-  --shadow-lux-lg: 0 2px 4px rgb(29 26 20 / 0.05), 0 32px 64px -24px rgb(29 26 20 / 0.28);
+  --shadow-lux: 0 1px 2px rgb(13 51 25 / 0.05), 0 12px 32px -12px rgb(13 51 25 / 0.16);
+  --shadow-lux-lg: 0 2px 4px rgb(13 51 25 / 0.06), 0 32px 64px -24px rgb(13 51 25 / 0.30);
   --animate-fade-up: fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-fade-in: fade-in 0.9s ease both;
   @keyframes fade-up {
@@ -84,8 +84,8 @@
     @apply bg-background text-foreground font-sans antialiased;
     font-feature-settings: "tnum" 1, "ss01" 1;
     background-image:
-      radial-gradient(ellipse 90% 55% at 50% -10%, rgb(201 168 106 / 0.16), transparent 60%),
-      radial-gradient(ellipse 60% 40% at 100% 0%, rgb(233 220 192 / 0.35), transparent 55%);
+      radial-gradient(ellipse 90% 55% at 50% -10%, rgb(143 206 110 / 0.20), transparent 60%),
+      radial-gradient(ellipse 60% 40% at 100% 0%, rgb(207 232 184 / 0.40), transparent 55%);
     background-attachment: fixed;
     min-height: 100dvh;
   }
@@ -102,8 +102,8 @@
   }
   .ink-panel {
     background:
-      radial-gradient(ellipse 80% 90% at 85% -20%, rgb(201 168 106 / 0.28), transparent 55%),
-      radial-gradient(ellipse 60% 70% at -10% 110%, rgb(169 130 75 / 0.18), transparent 55%),
+      radial-gradient(ellipse 80% 90% at 85% -20%, rgb(143 206 110 / 0.32), transparent 55%),
+      radial-gradient(ellipse 60% 70% at -10% 110%, rgb(46 125 79 / 0.25), transparent 55%),
       linear-gradient(150deg, var(--ink-soft), var(--ink) 60%);
     color: #f6f1e7;
     box-shadow: var(--shadow-lux-lg);
