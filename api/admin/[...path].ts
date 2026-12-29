@@ -207,7 +207,10 @@ export default async function handler(
         .select("id", { count: "exact", head: true })
         .eq("ip_hash", ipHash)
         .gte("attempted_at", windowStart);
-      if (countError) return json({ error: "Internal error" }, 500);
+      if (countError) {
+        console.error("[hisably-admin] rate-limit query failed:", countError.message);
+        return json({ error: "Internal error" }, 500);
+      }
       if ((count ?? 0) >= RATE_LIMIT_MAX_ATTEMPTS) {
         return json({ error: "Too many attempts. Try again later." }, 429);
       }
