@@ -8,7 +8,6 @@ import Footer from "@/components/Footer";
 import { ApiError } from "@/lib/api";
 import { USERNAME_RE } from "@/lib/auth";
 import {
-  MAX_USERS,
   adminLogin,
   adminLogout,
   checkAdminSession,
@@ -133,9 +132,9 @@ export default function Admin() {
 
   if (state === "locked") {
     return (
-      <div className="relative flex min-h-dvh flex-col items-center justify-center overflow-hidden px-4 py-10 sm:px-6">
+      <div className="relative flex min-h-dvh flex-col items-center justify-center overflow-hidden px-4 py-6 sm:px-6">
         <div aria-hidden className="pointer-events-none absolute -top-40 left-1/2 size-[34rem] -translate-x-1/2 rounded-full bg-gold-soft/20 blur-3xl" />
-        <div className="relative w-full max-w-md overflow-hidden rounded-[2rem] bg-card px-7 py-10 shadow-lux-lg ring-1 ring-border animate-fade-up sm:px-10">
+        <div className="relative w-full max-w-md overflow-hidden rounded-[2rem] bg-card px-7 py-8 shadow-lux-lg ring-1 ring-border animate-fade-up sm:px-10">
           <Brand />
           <h1 className="mt-8 font-serif text-3xl text-foreground">Admin</h1>
           <p className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
@@ -178,12 +177,10 @@ export default function Admin() {
             </Button>
           </form>
         </div>
-        <Footer className="relative mt-10 px-0 sm:px-0" />
+        <Footer className="relative mt-6 px-0 sm:px-0" />
       </div>
     );
   }
-
-  const atLimit = users.length >= MAX_USERS;
 
   return (
     <div className="min-h-dvh">
@@ -191,7 +188,7 @@ export default function Admin() {
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
           <Brand />
           <div className="flex items-center gap-3">
-            <span className="eyebrow hidden sm:block">Admin · {users.length}/{MAX_USERS} users</span>
+            <span className="eyebrow hidden sm:block">Admin · {users.length} {users.length === 1 ? "user" : "users"}</span>
             <Button
               variant="outline"
               size="sm"
@@ -211,7 +208,7 @@ export default function Admin() {
             <ShieldCheck className="size-4" /> Hisably Admin
           </p>
           <h1 className="mt-4 font-serif text-4xl text-[#eef7e6] sm:text-5xl">
-            {users.length} of {MAX_USERS} accounts
+            {users.length} {users.length === 1 ? "account" : "accounts"}
           </h1>
           <p className="mt-3 max-w-md text-sm text-[#eef7e6]/60">
             Only you can create accounts here. Passwords are hashed and can't be viewed after they're set.
@@ -225,12 +222,7 @@ export default function Admin() {
           <h2 className="flex items-center gap-2 font-serif text-2xl text-foreground">
             <UserPlus className="size-5 text-gold" /> Create account
           </h2>
-          {atLimit ? (
-            <p className="mt-3 text-sm text-muted-foreground">
-              All {MAX_USERS} accounts are in use. Delete an account to create a new one.
-            </p>
-          ) : (
-            <form onSubmit={handleCreate} className="mt-6 grid gap-5 sm:grid-cols-3">
+          <form onSubmit={handleCreate} className="mt-6 grid gap-5 sm:grid-cols-3">
               <div className="flex flex-col gap-2">
                 <Label htmlFor="display-name" className="eyebrow">Name</Label>
                 <Input id="display-name" placeholder="Full name" value={displayName} onChange={(e) => setDisplayName(e.target.value)} disabled={isWorking} className="h-12 rounded-2xl" />
@@ -251,8 +243,7 @@ export default function Admin() {
               <Button type="submit" disabled={isWorking || !username || !password} className="h-12 rounded-2xl bg-ink text-[#eef7e6] hover:bg-ink-soft disabled:opacity-40 sm:col-span-3">
                 {isWorking ? "Creating…" : "Create account"}
               </Button>
-            </form>
-          )}
+          </form>
         </section>
 
         <section className="lux-card px-6 py-7 sm:px-8">
