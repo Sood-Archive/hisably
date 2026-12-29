@@ -47,8 +47,12 @@ function header(req: AdminRequest, name: string): string {
 
 /** Path after /api/admin, e.g. "/users/<id>/password". */
 function routePath(req: AdminRequest): string {
-  const pathname = new URL(req.url ?? "/", "http://localhost").pathname;
-  const rest = pathname.replace(/^\/api\/admin/, "");
+  const url = new URL(req.url ?? "/", "http://localhost");
+  // vercel.json rewrites /api/admin/<rest> to /api/admin?__path=<rest>
+  // because the catch-all file route only matched a single segment.
+  const rewritten = url.searchParams.get("__path");
+  if (rewritten !== null) return rewritten === "" ? "/" : `/${rewritten}`;
+  const rest = url.pathname.replace(/^\/api\/admin/, "");
   return rest === "" ? "/" : rest;
 }
 
@@ -208,7 +212,7 @@ export default async function handler(
         .eq("ip_hash", ipHash)
         .gte("attempted_at", windowStart);
       if (countError) {
-        console.error("[hisably-admin] rate-limit query failed:", countError.message);
+        console.error("[hisably-admin] rate-limit query failed:", JSON.stringify(countError));
         return json({ error: "Internal error" }, 500);
       }
       if ((count ?? 0) >= RATE_LIMIT_MAX_ATTEMPTS) {
