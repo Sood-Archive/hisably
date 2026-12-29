@@ -30,40 +30,40 @@ export default function Login({ onSuccess }: { onSuccess: () => void }) {
   }
 
   const inputClass =
-    "h-14 rounded-2xl border-input bg-background/60 pl-11 pr-12 text-base shadow-inner transition-all placeholder:text-muted-foreground/50 focus-visible:border-gold focus-visible:bg-card focus-visible:ring-4 focus-visible:ring-gold/15";
+    "h-12 rounded-2xl border-input bg-background/60 pl-11 pr-12 text-base shadow-inner transition-all placeholder:text-muted-foreground/50 focus-visible:border-gold focus-visible:bg-card focus-visible:ring-4 focus-visible:ring-gold/15";
 
   return (
-    <div className="relative flex min-h-dvh flex-col items-center justify-center overflow-hidden px-4 py-10 sm:px-6">
+    <div className="relative flex min-h-dvh flex-col items-center justify-center overflow-hidden px-4 py-5 sm:px-6 sm:py-6">
       <div aria-hidden className="pointer-events-none absolute -top-40 left-1/2 size-[34rem] -translate-x-1/2 rounded-full bg-gold-soft/20 blur-3xl" />
       <div aria-hidden className="pointer-events-none absolute -bottom-48 -right-24 size-[26rem] rounded-full bg-gold-pale/50 blur-3xl" />
 
       <div className="relative grid w-full max-w-5xl overflow-hidden rounded-[2rem] shadow-lux-lg ring-1 ring-border animate-fade-up lg:grid-cols-[1.1fr_1fr]">
-        <section className="ink-panel relative flex flex-col justify-between gap-8 px-7 py-8 sm:px-10 sm:py-12 lg:min-h-[36rem]">
+        <section className="ink-panel relative flex flex-col justify-between gap-4 px-6 py-5 sm:gap-6 sm:px-10 sm:py-8">
           <Brand dark />
           <div>
-            <BrandMark className="mb-6 size-24" />
+            <BrandMark className="mb-4 hidden size-16 sm:block lg:size-20" />
             <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-gold-soft">
               Private ledger
             </p>
-            <h1 className="mt-4 font-serif text-[2.6rem] leading-[1.05] sm:text-6xl text-[#eef7e6]">
+            <h1 className="mt-3 font-serif text-3xl leading-[1.05] sm:text-5xl text-[#eef7e6]">
               Every rupee,
               <br />
               <span className="italic text-gold-pale">precisely</span> accounted.
             </h1>
-            <div className="gold-rule mt-8 w-40" />
-            <p className="mt-6 max-w-sm text-[15px] leading-relaxed text-[#eef7e6]/65">
+            <div className="gold-rule mt-5 hidden w-40 sm:block" />
+            <p className="mt-4 hidden max-w-sm text-[15px] leading-relaxed text-[#eef7e6]/65 sm:block">
               Hisably keeps your expenses private — only you can see your ledger.
             </p>
           </div>
-          <p className="flex items-center gap-2 text-xs tracking-wide text-[#eef7e6]/50">
+          <p className="hidden items-center gap-2 text-xs tracking-wide text-[#eef7e6]/50 sm:flex">
             <ShieldCheck className="size-4 shrink-0 text-gold-soft" />
             Invite-only. Accounts are created by the admin.
           </p>
         </section>
 
-        <section className="flex flex-col justify-center bg-card px-7 py-10 sm:px-10 sm:py-12">
+        <section className="flex flex-col justify-center bg-card px-6 py-6 sm:px-10 sm:py-8">
           <h2 className="font-serif text-3xl text-foreground">Welcome back</h2>
-          <form onSubmit={handleSubmit} className="mt-9 flex flex-col gap-5">
+          <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">
             <div className="flex flex-col gap-2">
               <Label htmlFor="username" className="eyebrow">Your ID</Label>
               <div className="relative">
@@ -116,14 +116,14 @@ export default function Login({ onSuccess }: { onSuccess: () => void }) {
             <Button
               type="submit"
               disabled={!username || !password || isSubmitting}
-              className="h-14 rounded-2xl bg-ink text-[15px] font-medium tracking-wide text-[#eef7e6] shadow-lux transition-all hover:bg-ink-soft hover:shadow-lux-lg disabled:opacity-40"
+              className="h-12 rounded-2xl bg-ink text-[15px] font-medium tracking-wide text-[#eef7e6] shadow-lux transition-all hover:bg-ink-soft hover:shadow-lux-lg disabled:opacity-40"
             >
               {isSubmitting ? "Signing in…" : "Sign in"}
             </Button>
           </form>
         </section>
       </div>
-      <Footer className="relative mt-10 px-0 sm:px-0" />
+      <Footer className="relative mt-5 px-0 sm:px-0" />
     </div>
   );
 }
