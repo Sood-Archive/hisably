@@ -1,4 +1,4 @@
-import { BarChart3, History, LayoutDashboard } from "lucide-react";
+import { BarChart3, History, LayoutDashboard, LogOut } from "lucide-react";
 import { Brand } from "@/components/Brand";
 import { cn } from "@/lib/utils";
 
@@ -7,6 +7,8 @@ export type View = "dashboard" | "history" | "analytics";
 interface NavProps {
   current: View;
   onNavigate: (view: View) => void;
+  displayName?: string;
+  onSignOut?: () => void;
 }
 
 const items: { id: View; label: string; icon: typeof LayoutDashboard }[] = [
@@ -15,7 +17,7 @@ const items: { id: View; label: string; icon: typeof LayoutDashboard }[] = [
   { id: "analytics", label: "Analytics", icon: BarChart3 },
 ];
 
-export default function Nav({ current, onNavigate }: NavProps) {
+export default function Nav({ current, onNavigate, displayName, onSignOut }: NavProps) {
   return (
     <header className="sticky top-0 z-40 border-b border-border/70 bg-background/80 backdrop-blur-xl">
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
@@ -37,7 +39,7 @@ export default function Nav({ current, onNavigate }: NavProps) {
                 className={cn(
                   "flex items-center gap-2 rounded-full px-3 py-2 text-[13px] font-medium transition-all duration-300 sm:px-4 sm:text-sm",
                   active
-                    ? "bg-ink text-[#f6f1e7] shadow-lux"
+                    ? "bg-ink text-[#eef7e6] shadow-lux"
                     : "text-muted-foreground hover:bg-secondary/70 hover:text-foreground",
                 )}
               >
@@ -47,6 +49,22 @@ export default function Nav({ current, onNavigate }: NavProps) {
             );
           })}
         </nav>
+        <div className="flex items-center gap-2">
+          {displayName && (
+            <span className="hidden max-w-32 truncate text-sm text-muted-foreground md:block">{displayName}</span>
+          )}
+          {onSignOut && (
+            <button
+              type="button"
+              onClick={onSignOut}
+              aria-label="Sign out"
+              title="Sign out"
+              className="flex size-9 items-center justify-center rounded-full border border-border/80 bg-card/80 text-muted-foreground shadow-lux transition-all hover:text-foreground"
+            >
+              <LogOut className="size-4" />
+            </button>
+          )}
+        </div>
       </div>
       <div className="gold-rule opacity-60" />
     </header>

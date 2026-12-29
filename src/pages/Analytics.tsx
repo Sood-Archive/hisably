@@ -27,7 +27,7 @@ const TOOLTIP_STYLE = {
   border: "1px solid rgb(201 168 106 / 0.4)",
   borderRadius: 14,
   fontSize: 12,
-  color: "#f6f1e7",
+  color: "#eef7e6",
   boxShadow: "0 16px 40px -12px rgb(23 20 16 / 0.45)",
   padding: "10px 14px",
 } as const;
@@ -40,8 +40,6 @@ export default function Analytics() {
 
   useEffect(() => {
     let cancelled = false;
-    setIsLoading(true);
-    setLoadError(null);
     Promise.all([listExpenses(), getHistoricalSummaries()])
       .then(([expensesRes, summariesRes]) => {
         if (!cancelled) {
